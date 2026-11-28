@@ -19,6 +19,10 @@ internal static class Program {
     internal static string DllPath { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DllName); } }
     [STAThread] static int Main(string[] args) {
         if (args.Length == 1 && args[0] == "--test-host") { Thread.Sleep(30000); return 0; }
+        if (args.Length == 1 && args[0] == "--verify-files") {
+            try { using (var dll = OpenVerifiedDll()) {} return 0; }
+            catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }
+        }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         if (args.Length == 1 && args[0] == "--self-test") {
@@ -43,6 +47,16 @@ internal static class Program {
         }
         Application.Run(new GhostorForm()); return 0;
     }
+    internal static void PrepareDllAccess() {
+        // Packaged Minecraft needs directory traversal/read access as well as DLL access.
+        var principal = new SecurityIdentifier("S-1-15-2-1");
+        var directory = Directory.GetAccessControl(AppDomain.CurrentDomain.BaseDirectory);
+        directory.AddAccessRule(new FileSystemAccessRule(principal, FileSystemRights.ReadAndExecute, AccessControlType.Allow));
+        Directory.SetAccessControl(AppDomain.CurrentDomain.BaseDirectory, directory);
+        var file = File.GetAccessControl(DllPath);
+        file.AddAccessRule(new FileSystemAccessRule(principal, FileSystemRights.ReadAndExecute, AccessControlType.Allow));
+        File.SetAccessControl(DllPath, file);
+    }
     internal static FileStream OpenVerifiedDll() {
         return DllIntegrity.OpenVerified(DllPath, ExpectedHash);
     }
@@ -59,13 +73,14 @@ internal sealed class GhostorButton : Button {
 }
 
 internal sealed class GhostorForm : Form {
+    bool loading;
     readonly Color muted = Color.FromArgb(161, 164, 190);
     readonly ComboBox targets = new ComboBox();
     readonly Label status = new Label();
     readonly Button load = new GhostorButton();
     readonly Button refresh = new GhostorButton();
     sealed class Target {
-        public int Id; public string Name;
+        public int Id; public long Started; public string Name;
         public override string ToString() { return Name + "   /   PID " + Id; }
     }
     internal GhostorForm() {
@@ -115,7 +130,11 @@ internal sealed class GhostorForm : Form {
     void RefreshTargets() {
         targets.Items.Clear();
         foreach (var p in Process.GetProcessesByName("Minecraft.Windows")) {
-            using (p) { targets.Items.Add(new Target { Id = p.Id, Name = "Minecraft Bedrock" }); }
+            using (p) {
+                try { targets.Items.Add(new Target { Id = p.Id, Started = p.StartTime.ToUniversalTime().Ticks, Name = "Minecraft Bedrock" }); }
+                catch (InvalidOperationException) { /* Session exited while refreshing. */ }
+                catch (Win32Exception) { /* This session cannot be inspected at our privilege level. */ }
+            }
         }
         if (targets.Items.Count == 0) targets.Items.Add("No game session found");
         targets.SelectedIndex = 0;
@@ -143,8 +162,18 @@ internal sealed class GhostorForm : Form {
         }
     }
 
+    protected override void OnFormClosing(FormClosingEventArgs e) {
+        if (loading && e.CloseReason == CloseReason.UserClosing) {
+            e.Cancel = true;
+            status.Text = "Please wait for loading to finish before closing Ghostor.";
+        }
+        base.OnFormClosing(e);
+    }
+    internal static bool SameSession(long expected, long actual) { return expected == actual; }
     async Task LoadSelected() {
         var selected = targets.SelectedItem as Target; if (selected == null) return;
+        if (loading) return;
+        loading = true;
         load.Enabled = refresh.Enabled = targets.Enabled = false;
         status.Text = "Checking the game and loading the utility mod…";
         try {
@@ -152,17 +181,20 @@ internal sealed class GhostorForm : Form {
                 using (var verifiedDll = Program.OpenVerifiedDll())
                 using (var process = Process.GetProcessById(selected.Id)) {
                     if (!String.Equals(process.ProcessName, "Minecraft.Windows", StringComparison.OrdinalIgnoreCase)) throw new IOException("The selected session has ended. Refresh the list.");
+                    if (!SameSession(selected.Started, process.StartTime.ToUniversalTime().Ticks))
+                        throw new IOException("The selected session has been replaced. Refresh the list.");
                     VerifyGameBuild(process);
-                    // Packaged Minecraft needs read access to this one DLL.
-                    var acl = File.GetAccessControl(Program.DllPath);
-                    acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier("S-1-15-2-1"), FileSystemRights.ReadAndExecute, AccessControlType.Allow));
-                    File.SetAccessControl(Program.DllPath, acl);
+                    Program.PrepareDllAccess();
                     Loader.Inject(process, Program.DllPath);
                 }
             });
+            if (IsDisposed || Disposing) return;
             status.Text = "Loaded successfully. In Minecraft, press Tab to open the menu.";
-        } catch (Exception e) { status.Text = e.Message; }
-        finally { refresh.Enabled = targets.Enabled = true; load.Enabled = targets.SelectedItem is Target; }
+        } catch (Exception e) { if (!IsDisposed && !Disposing) status.Text = e.Message; }
+        finally {
+            loading = false;
+            if (!IsDisposed && !Disposing) { refresh.Enabled = targets.Enabled = true; load.Enabled = targets.SelectedItem is Target; }
+        }
     }
 }
 
@@ -233,7 +265,9 @@ internal static class Loader {
 // writes/deletion to the verified file during the normal verification/load path.
 internal static class DllIntegrity {
     internal static FileStream OpenVerified(string path, string expectedHash) {
-        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        FileStream stream;
+        try { stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read); }
+        catch (FileNotFoundException) { throw new IOException("GhostorClient.dll is missing. Reinstall Ghostor or keep the DLL beside Ghostor.exe."); }
         try {
             using (var hash = SHA256.Create()) {
                 if (!String.Equals(BitConverter.ToString(hash.ComputeHash(stream)).Replace("-", ""), expectedHash, StringComparison.OrdinalIgnoreCase))

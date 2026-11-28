@@ -4,6 +4,29 @@ Fork of [jb1384/Pegasus-Client-MCBE](https://github.com/jb1384/Pegasus-Client-MC
 
 **This is not a completed latest-version port. AutoTotem is not functional in-game.** Its tested sequence controller is included, but the native adapter is missing and the menu entry is unavailable. Do not rely on it to protect a player.
 
+## Install on Windows
+
+Download [GhostorSetup.exe](dist/GhostorSetup.exe?raw=true) and run it. Requires Windows x64 and .NET Framework 4.8 or newer. The installer does not require administrator access and does not download dependencies.
+
+- Installs `Ghostor.exe` and `GhostorClient.dll` together in `%LOCALAPPDATA%\Programs\Ghostor Client`.
+- Adds **Ghostor Client** to your Start menu/app list.
+- Adds an uninstall entry in Windows Settings → Apps.
+- Checks the bundled DLL hash before registering the installation.
+
+Close Ghostor and Minecraft before installing an update or uninstalling. Run the installer again to reinstall. Uninstall removes only Ghostor's known application files; user-added files and logs are preserved. Ghostor finds its DLL beside its executable regardless of the shortcut's working directory. The launcher grants packaged Minecraft read/execute access to that directory and DLL when loading.
+
+This installer does not change the game-version or AutoTotem limitations below. The installer and launcher are unsigned.
+
+## Downloads
+
+Download the [Windows x64 package](dist/GhostorClient-Windows-x64-experimental.zip?raw=true) and extract it before running. Individual files: [Ghostor.exe](dist/Ghostor.exe?raw=true), [GhostorClient.dll](dist/GhostorClient.dll?raw=true), and [SHA-256 checksums](dist/SHA256SUMS.txt).
+
+The source is in [`Source/Mod`](Source/Mod) and [`Source/Injector`](Source/Injector). Build instructions are in [BUILDING.md](BUILDING.md). This is an experimental build, not a completed latest-version client.
+
+## Validation
+
+The latest rebuild passed all 17 Windows C++ tests under Wine, the launcher security regression tests, and the disposable-process DLL loading self-test. ClamAV reported zero infected files across 99 scanned files. These checks do not certify malware absence or in-game compatibility. See the [security review](docs/security-review.md) and [test results](docs/validation/security-windows-tests.txt).
+
 ## Windows files
 
 Keep `dist/Ghostor.exe` and `dist/GhostorClient.dll` together. The launcher requires Windows x64 and .NET Framework 4.8. The rebuilt DLL statically links the release C++ runtime; it does not need upstream's debug runtime DLLs. The EXE pins this DLL's SHA-256 and holds a read-only file handle during loading. Duplicate Ghostor DLLs are rejected even from a different folder. No upstream prebuilt binaries are included in `dist`.

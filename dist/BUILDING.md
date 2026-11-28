@@ -39,3 +39,15 @@ g++ -std=c++20 -Wall -Wextra -Werror Source/Mod/tests/autototem_policy_test.cpp 
 ```
 
 These tests validate the sequence and cancellation decisions only. The native AutoTotem adapter remains unimplemented.
+
+## Installer
+
+After rebuilding the launcher and DLL, install NSIS 3.x and run:
+
+```sh
+bash tools/build-installer.sh
+```
+
+For a compiler outside PATH, set `MAKENSIS` to its executable and `NSISDIR` to its resource directory. On Windows run `makensis Source/Installer/Ghostor.nsi`, then `python tools/package-windows.py`. The output is `dist/GhostorSetup.exe`. Rebuilding only the installer does not rebuild the launcher or DLL.
+
+The installer source is `Source/Installer/Ghostor.nsi`. It uses current-user installation and uninstall registration, with no auto-start entry. `/S` runs installation/uninstallation silently; errors return a nonzero exit code. The install location is fixed to the current user's LocalAppData Programs directory.

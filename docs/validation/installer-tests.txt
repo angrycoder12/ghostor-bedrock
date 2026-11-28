@@ -1,0 +1,4 @@
+PASS: missing .NET Framework blocks installation
+PASS: installed EXE/DLL match; Start menu link exists; DLL lookup works from /tmp
+PASS: reinstall and uninstall registration
+PASS: uninstall removes application, shortcut and registry entry; preserves user file

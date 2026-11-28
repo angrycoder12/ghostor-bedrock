@@ -4,6 +4,19 @@ Fork of [jb1384/Pegasus-Client-MCBE](https://github.com/jb1384/Pegasus-Client-MC
 
 **This is not a completed latest-version port. AutoTotem is not functional in-game.** Its tested sequence controller is included, but the native adapter is missing and the menu entry is unavailable. Do not rely on it to protect a player.
 
+## Install on Windows
+
+Download [GhostorSetup.exe](dist/GhostorSetup.exe?raw=true) and run it. Requires Windows x64 and .NET Framework 4.8 or newer. The installer does not require administrator access and does not download dependencies.
+
+- Installs `Ghostor.exe` and `GhostorClient.dll` together in `%LOCALAPPDATA%\Programs\Ghostor Client`.
+- Adds **Ghostor Client** to your Start menu/app list.
+- Adds an uninstall entry in Windows Settings → Apps.
+- Checks the bundled DLL hash before registering the installation.
+
+Close Ghostor and Minecraft before installing an update or uninstalling. Run the installer again to reinstall. Uninstall removes only Ghostor's known application files; user-added files and logs are preserved. Ghostor finds its DLL beside its executable regardless of the shortcut's working directory. The launcher grants packaged Minecraft read/execute access to that directory and DLL when loading.
+
+This installer does not change the game-version or AutoTotem limitations below. The installer and launcher are unsigned.
+
 ## Downloads
 
 Download the [Windows x64 package](dist/GhostorClient-Windows-x64-experimental.zip?raw=true) and extract it before running. Individual files: [Ghostor.exe](dist/Ghostor.exe?raw=true), [GhostorClient.dll](dist/GhostorClient.dll?raw=true), and [SHA-256 checksums](dist/SHA256SUMS.txt).

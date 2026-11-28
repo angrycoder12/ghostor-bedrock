@@ -26,6 +26,8 @@ internal static class InjectorSecurityTests {
             Check(Loader.IsClientModule("ghostorclient.DLL","other","requested"),"Case-insensitive duplicate detection");
             Check(Loader.IsClientModule("BedrockUtilityFramework.Xray.dll","other","requested"),"Upstream duplicate must be rejected");
             Check(!Loader.IsClientModule("kernel32.dll","other","requested"),"System DLL must not match");
+            Check(GhostorForm.SameSession(123,123),"Original process identity must match");
+            Check(!GhostorForm.SameSession(123,456),"Reused process ID must be rejected");
             Console.WriteLine("PASS: hash mismatch rejection, write exclusion, handle cleanup and duplicate DLL detection");return 0;
         } finally { File.Delete(path); }
     }

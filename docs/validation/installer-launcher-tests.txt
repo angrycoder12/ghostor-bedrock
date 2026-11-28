@@ -1,0 +1,1 @@
+PASS: launcher hash, file-lock, cleanup, duplicate-module and process-start-time regression tests under Wine Mono.
