@@ -1,0 +1,39 @@
+Test project <repository>/build/windows
+      Start  1: host_compatibility
+ 1/17 Test  #1: host_compatibility ...............   Passed    7.69 sec
+      Start  2: autototem_policy
+ 2/17 Test  #2: autototem_policy .................   Passed    4.62 sec
+      Start  3: splash_text
+ 3/17 Test  #3: splash_text ......................   Passed    4.63 sec
+      Start  4: navigation_layout
+ 4/17 Test  #4: navigation_layout ................   Passed    4.62 sec
+      Start  5: navigation
+ 5/17 Test  #5: navigation .......................   Passed    9.13 sec
+      Start  6: baritone_module
+ 6/17 Test  #6: baritone_module ..................   Passed    4.64 sec
+      Start  7: jetpack_policy
+ 7/17 Test  #7: jetpack_policy ...................   Passed    4.63 sec
+      Start  8: commands
+ 8/17 Test  #8: commands .........................   Passed    4.65 sec
+      Start  9: esp_projection
+ 9/17 Test  #9: esp_projection ...................   Passed    4.62 sec
+      Start 10: xray_policy
+10/17 Test #10: xray_policy ......................   Passed    4.63 sec
+      Start 11: triggerbot_policy
+11/17 Test #11: triggerbot_policy ................   Passed    5.42 sec
+      Start 12: fullbright_policy
+12/17 Test #12: fullbright_policy ................   Passed    4.62 sec
+      Start 13: airjump_policy
+13/17 Test #13: airjump_policy ...................   Passed    4.64 sec
+      Start 14: gameplay_policy
+14/17 Test #14: gameplay_policy ..................   Passed    4.63 sec
+      Start 15: entity_reach
+15/17 Test #15: entity_reach .....................   Passed    4.62 sec
+      Start 16: ghost_hand
+16/17 Test #16: ghost_hand .......................   Passed    4.64 sec
+      Start 17: menu_interaction
+17/17 Test #17: menu_interaction .................   Passed    4.74 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =  87.16 sec

@@ -1,0 +1,1 @@
+PASS: verified bundled DLL hash and loaded it into a disposable x64 test process. No game process was touched.

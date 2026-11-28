@@ -1,0 +1,52 @@
+Test project <repository>/build/windows
+      Start  1: autototem_policy
+ 1/16 Test  #1: autototem_policy .................   Passed    6.46 sec
+      Start  2: splash_text
+ 2/16 Test  #2: splash_text ......................***Failed    4.62 sec
+MESA-EGL: warning: pci id for fd 38: 10de:1f15, driver (null)
+pci id for fd 39: 10de:1f15, driver (null)
+pci id for fd 40: 10de:1f15, driver (null)
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: pci id for fd 38: 10de:1f15, driver (null)
+pci id for fd 39: 10de:1f15, driver (null)
+pci id for fd 40: 10de:1f15, driver (null)
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: pci id for fd 38: 10de:1f15, driver (null)
+Assertion failed: object == before, file <repository>/Source/Mod/tests/splash_text_test.cpp, line 28
+
+      Start  3: navigation_layout
+ 3/16 Test  #3: navigation_layout ................   Passed    4.63 sec
+      Start  4: navigation
+ 4/16 Test  #4: navigation .......................   Passed    7.67 sec
+      Start  5: baritone_module
+ 5/16 Test  #5: baritone_module ..................   Passed    4.65 sec
+      Start  6: jetpack_policy
+ 6/16 Test  #6: jetpack_policy ...................   Passed    4.63 sec
+      Start  7: commands
+ 7/16 Test  #7: commands .........................   Passed    4.63 sec
+      Start  8: esp_projection
+ 8/16 Test  #8: esp_projection ...................   Passed    4.61 sec
+      Start  9: xray_policy
+ 9/16 Test  #9: xray_policy ......................   Passed    4.63 sec
+      Start 10: triggerbot_policy
+10/16 Test #10: triggerbot_policy ................   Passed    5.46 sec
+      Start 11: fullbright_policy
+11/16 Test #11: fullbright_policy ................   Passed    4.65 sec
+      Start 12: airjump_policy
+12/16 Test #12: airjump_policy ...................   Passed    4.62 sec
+      Start 13: gameplay_policy
+13/16 Test #13: gameplay_policy ..................   Passed    4.64 sec
+      Start 14: entity_reach
+14/16 Test #14: entity_reach .....................   Passed    4.61 sec
+      Start 15: ghost_hand
+15/16 Test #15: ghost_hand .......................   Passed    4.62 sec
+      Start 16: menu_interaction
+16/16 Test #16: menu_interaction .................   Passed    4.69 sec
+
+94% tests passed, 1 tests failed out of 16
+
+Total Test time (real) =  79.83 sec
+
+The following tests FAILED:
+	  2 - splash_text (Failed)
+Errors while running CTest
